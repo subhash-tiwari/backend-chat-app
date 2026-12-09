@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Firebase service account & credentials
+firebase-service-account.json
+*service-account*.json
+*serviceAccount*.json
+firebase-credentials.json
+*firebase-adminsdk*.json
+credentials/
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Logs & local temporary backups
+logs/
+*.log
+npm-debug.log*
+*.tmp
+*.bak
+*.backup
+
+# Testing & coverage
+coverage/
+.nyc_output/
+
+# IDE & OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+

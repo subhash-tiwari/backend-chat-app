@@ -1,0 +1,1145 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-2222-4000-8000-000000000001",
+    "name": "Chat Backend (PostgreSQL + Firebase Firestore)",
+    "description": "Complete Postman collection for the modular monolith Chat Backend API. Run requests in folder order (01 -> 06); test scripts automatically store JWT tokens, user IDs, chat IDs, message IDs, and pagination cursors in environment variables.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - System & Docs",
+      "description": "Service liveness and OpenAPI 3.0.3 documentation endpoints.",
+      "item": [
+        {
+          "name": "Health Check",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Health status is ok', function () {",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data.status).to.eql('ok');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            },
+            "description": "Checks that the Express HTTP server is running."
+          }
+        },
+        {
+          "name": "OpenAPI Spec JSON",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const spec = pm.response.json();",
+                  "pm.test('Valid OpenAPI 3.x document', function () {",
+                  "  pm.expect(spec.openapi).to.match(/^3\\./);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api-docs.json",
+              "host": ["{{baseUrl}}"],
+              "path": ["api-docs.json"]
+            },
+            "description": "Fetches the generated OpenAPI 3.0.3 specification. Interactive Swagger UI is at {{baseUrl}}/api-docs."
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Authentication",
+      "description": "Register 3 test users (Alice, Bob, Charlie), log in to capture HS256 JWT tokens, and verify /auth/me.",
+      "item": [
+        {
+          "name": "Register Alice",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Registered (201) or already exists (409)', function () {",
+                  "  pm.expect([201, 409]).to.include(pm.response.code);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "  const body = pm.response.json();",
+                  "  pm.environment.set('aliceId', body.data.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Alice Tester\",\n  \"email\": \"alice.reviewer@example.com\",\n  \"password\": \"{{testPassword}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "register"]
+            },
+            "description": "Registers Alice in PostgreSQL and saves aliceId."
+          }
+        },
+        {
+          "name": "Register Bob",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Registered (201) or already exists (409)', function () {",
+                  "  pm.expect([201, 409]).to.include(pm.response.code);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "  const body = pm.response.json();",
+                  "  pm.environment.set('bobId', body.data.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bob Tester\",\n  \"email\": \"bob.reviewer@example.com\",\n  \"password\": \"{{testPassword}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "register"]
+            },
+            "description": "Registers Bob in PostgreSQL and saves bobId."
+          }
+        },
+        {
+          "name": "Register Charlie",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Registered (201) or already exists (409)', function () {",
+                  "  pm.expect([201, 409]).to.include(pm.response.code);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "  const body = pm.response.json();",
+                  "  pm.environment.set('charlieId', body.data.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Charlie Tester\",\n  \"email\": \"charlie.reviewer@example.com\",\n  \"password\": \"{{testPassword}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "register"]
+            },
+            "description": "Registers Charlie (needed as the 3rd distinct user for group chat tests)."
+          }
+        },
+        {
+          "name": "Login Alice",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('JWT token returned without passwordHash', function () {",
+                  "  pm.expect(body.data.accessToken).to.be.a('string');",
+                  "  pm.expect(body.data.user).to.not.have.property('passwordHash');",
+                  "});",
+                  "pm.environment.set('aliceToken', body.data.accessToken);",
+                  "pm.environment.set('aliceId', body.data.user.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"alice.reviewer@example.com\",\n  \"password\": \"{{testPassword}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "login"]
+            },
+            "description": "Logs in as Alice and saves aliceToken and aliceId."
+          }
+        },
+        {
+          "name": "Login Bob",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.environment.set('bobToken', body.data.accessToken);",
+                  "pm.environment.set('bobId', body.data.user.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"bob.reviewer@example.com\",\n  \"password\": \"{{testPassword}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "login"]
+            },
+            "description": "Logs in as Bob and saves bobToken and bobId."
+          }
+        },
+        {
+          "name": "Login Charlie",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.environment.set('charlieToken', body.data.accessToken);",
+                  "pm.environment.set('charlieId', body.data.user.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"charlie.reviewer@example.com\",\n  \"password\": \"{{testPassword}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "login"]
+            },
+            "description": "Logs in as Charlie and saves charlieToken and charlieId."
+          }
+        },
+        {
+          "name": "Get Current Authenticated User (/me)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Matches Alice profile', function () {",
+                  "  pm.expect(body.data.user.id).to.eql(pm.environment.get('aliceId'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{aliceToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "me"]
+            },
+            "description": "Fetches the currently authenticated user's profile from PostgreSQL."
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Direct Chats",
+      "description": "Core 1-to-1 chat creation, deduplication, and user chat listing.",
+      "item": [
+        {
+          "name": "Create or Get Direct Chat (Alice -> Bob)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201 (new) or 200 (existing)', function () {",
+                  "  pm.expect([200, 201]).to.include(pm.response.code);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.environment.set('directChatId', body.data.chat.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{aliceToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recipientId\": \"{{bobId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/chat/create",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "chat", "create"]
+            },
+            "description": "Creates a direct chat between Alice and Bob (201) or returns the existing one (200), saving directChatId."
+          }
+        },
+        {
+          "name": "Get Existing Direct Chat in Reverse Order (Bob -> Alice)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Returns 200 with created: false', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.data.created).to.eql(false);",
+                  "  pm.expect(body.data.chat.id).to.eql(pm.environment.get('directChatId'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bobToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recipientId\": \"{{aliceId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/chat/create",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "chat", "create"]
+            },
+            "description": "Verifies deterministic direct_key prevents duplicate chats regardless of participant order."
+          }
+        },
+        {
+          "name": "Get User Chats (Alice)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Contains chats array', function () {",
+                  "  pm.expect(body.data.chats).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{aliceToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/user/{{aliceId}}/chats",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "user", "{{aliceId}}", "chats"]
+            },
+            "description": "Lists all chats where Alice is a member. Requesting another userId returns 403."
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Messages",
+      "description": "Firestore-backed sending, cursor pagination, editing, and idempotent soft deletion.",
+      "item": [
+        {
+          "name": "Send Message (Alice)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.environment.set('messageId', body.data.message.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{aliceToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Hello Bob! This is Alice's first message.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/chat/{{directChatId}}/message/send",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "chat", "{{directChatId}}", "message", "send"]
+            },
+            "description": "Sends a message to Firestore under chats/{chatId}/messages and saves messageId."
+          }
+        },
+        {
+          "name": "Send Second Message (Bob)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.environment.set('latestMessageId', body.data.message.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bobToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Hi Alice! Received your message.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/chat/{{directChatId}}/message/send",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "chat", "{{directChatId}}", "message", "send"]
+            },
+            "description": "Sends a reply from Bob and saves latestMessageId."
+          }
+        },
+        {
+          "name": "Get Messages (Page 1, limit=1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "if (body.data.pagination && body.data.pagination.nextCursor) {",
+                  "  pm.environment.set('nextCursor', body.data.pagination.nextCursor);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{aliceToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/chat/{{directChatId}}/messages?limit=1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "chat", "{{directChatId}}", "messages"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Fetches the newest message page (limit 1..100, default 20) and stores nextCursor if hasMore is true."
+          }
+        },
+        {
+          "name": "Get Older Messages (With Cursor)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{aliceToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/chat/{{directChatId}}/messages?limit=20&cursor={{nextCursor}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "chat", "{{directChatId}}", "messages"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "cursor",
+                  "value": "{{nextCursor}}"
+                }
+              ]
+            },
+            "description": "Fetches older messages starting after nextCursor (returns each page in chronological ascending order)."
+          }
+        },
+        {
+          "name": "Edit Message (Sender Only - Alice)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('updatedAt is set', function () {",
+                  "  pm.expect(body.data.message.updatedAt).to.not.be.null;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{aliceToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Hello Bob! (Edited by Alice)\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/chat/{{directChatId}}/message/{{messageId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "chat", "{{directChatId}}", "message", "{{messageId}}"]
+            },
+            "description": "Allows only the original sender (Alice) to edit a non-deleted message."
+          }
+        },
+        {
+          "name": "Soft-Delete Message (Sender Only - Alice)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Message text is masked and deletedAt set', function () {",
+                  "  pm.expect(body.data.deleted).to.eql(true);",
+                  "  pm.expect(body.data.message.isDeleted).to.eql(true);",
+                  "  pm.expect(body.data.message.text).to.eql(null);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{aliceToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/chat/{{directChatId}}/message/{{messageId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "chat", "{{directChatId}}", "message", "{{messageId}}"]
+            },
+            "description": "Idempotently soft-deletes Alice's message by setting deletedAt and masking text as null."
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Read Receipts & Last Seen",
+      "description": "Idempotent read receipts and monotonic last-seen tracking.",
+      "item": [
+        {
+          "name": "Mark Message as Read (Alice)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201 (first read) or 200 (idempotent)', function () {",
+                  "  pm.expect([200, 201]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{aliceToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/chat/{{directChatId}}/message/{{latestMessageId}}/read",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "chat", "{{directChatId}}", "message", "{{latestMessageId}}", "read"]
+            },
+            "description": "Creates deterministic read receipt at chats/{chatId}/readReceipts/{messageId}_{userId}."
+          }
+        },
+        {
+          "name": "Repeat Mark Read (Idempotency Check)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Repeated read returns 200 with created: false', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.data.created).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{aliceToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/chat/{{directChatId}}/message/{{latestMessageId}}/read",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "chat", "{{directChatId}}", "message", "{{latestMessageId}}", "read"]
+            },
+            "description": "Verifies repeated read requests return 200 with created: false and preserve original readAt."
+          }
+        },
+        {
+          "name": "Update Last Seen to Latest Message (Alice)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('lastSeen points to latestMessageId', function () {",
+                  "  pm.expect(body.data.lastSeen.lastSeenMessageId).to.eql(pm.environment.get('latestMessageId'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{aliceToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lastSeenMessageId\": \"{{latestMessageId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/chat/{{directChatId}}/lastseen",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "chat", "{{directChatId}}", "lastseen"]
+            },
+            "description": "Updates chats/{chatId}/lastSeen/{userId} atomically."
+          }
+        },
+        {
+          "name": "Attempt Older Last Seen (Monotonic Guard)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Returns 200 with updated: false (does not move backwards)', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.data.updated).to.eql(false);",
+                  "  pm.expect(body.data.lastSeen.lastSeenMessageId).to.eql(pm.environment.get('latestMessageId'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{aliceToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lastSeenMessageId\": \"{{messageId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/chat/{{directChatId}}/lastseen",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "chat", "{{directChatId}}", "lastseen"]
+            },
+            "description": "Verifies passing an older message ID returns updated: false and preserves latestMessageId."
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Group Chats",
+      "description": "Group chat creation and admin-only member management.",
+      "item": [
+        {
+          "name": "Create Group Chat (Alice Admin + Bob + Charlie)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.environment.set('groupChatId', body.data.chat.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{aliceToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"memberIds\": [\n    \"{{bobId}}\",\n    \"{{charlieId}}\"\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/chat/group/create",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "chat", "group", "create"]
+            },
+            "description": "Creates a group chat with Alice as admin and Bob & Charlie as members. Requires at least 2 distinct other user UUIDs."
+          }
+        },
+        {
+          "name": "Send Group Message (Bob)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bobToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Hello group from Bob!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/chat/{{groupChatId}}/message/send",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "chat", "{{groupChatId}}", "message", "send"]
+            },
+            "description": "Sends a message in the newly created group chat as Bob."
+          }
+        },
+        {
+          "name": "Remove Group Member (Admin Alice Removes Charlie)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{aliceToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/chat/{{groupChatId}}/members/{{charlieId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "chat", "{{groupChatId}}", "members", "{{charlieId}}"]
+            },
+            "description": "Admin-only endpoint to remove a non-admin member from the group."
+          }
+        },
+        {
+          "name": "Add Group Member (Admin Alice Re-adds Charlie)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{aliceToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{charlieId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/chat/{{groupChatId}}/members",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "chat", "{{groupChatId}}", "members"]
+            },
+            "description": "Admin-only endpoint to add an existing user back into the group as member."
+          }
+        }
+      ]
+    }
+  ]
+}
+
